@@ -1,12 +1,16 @@
 {
   "name": "b6-plugins",
-  "description": "Reusable Claude Code plugins for all our projects",
-  "owner": { "name": "Balamohan Krishnan" },
+  "description": "Reusable Claude Code plugins for a technologist and entrepreneur. Includes security, devops, and productivity plugins.  ",  
+  "owner": {
+    "name": "Balamohan Krishnan",
+    "url": "https://github.com/B6Trainer"
+  },
   "plugins": [
     {
       "name": "app-security-check",
       "source": "./plugins/app-security-check",
-      "description": "Read-only security review with selectable checks and severity-rated findings"
+      "description": "Read-only security review with selectable checks and severity-rated findings",
+      "category": "tech security"
     }
   ]
 }
