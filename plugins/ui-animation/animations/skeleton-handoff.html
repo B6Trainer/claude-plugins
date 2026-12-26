@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+Title: Skeleton handoff
+Group: Feedback
+Summary: Placeholders take the exact shape of the content, then hand over piece by piece with no layout jump.
+Use for: Content with a known layout that takes over about 300 ms to load.
+Avoid for: Instant loads, or content whose shape is unknown.
+Look for: Skeleton, Spinner, Loader, isLoading, loading states, Suspense fallbacks, "Loading..." text shown before cards, lists or profiles
+Timing: Crossfade 400 ms, 70 ms stagger. The skeleton is sized by the real element.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skeleton handoff</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#3a0716;color:#ffe6ed}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#ffc4d6; /* control background */
+  --on:#3a0716; /* text on the control */
+  --surf:#5c172b; /* card surface */
+  --soft:#ffc4d63d; /* track or muted fill */
+  --out:cubic-bezier(.22,1,.36,1);
+}
+
+/* Animation */
+.sk{position:relative;display:block;width:fit-content}
+.sk>*{display:block;transition:opacity .4s calc(var(--i)*70ms),transform .5s var(--out) calc(var(--i)*70ms)}
+.sk::after{content:"";position:absolute;inset:2px 0;border-radius:8px;opacity:0;background:linear-gradient(100deg,var(--soft) 35%,transparent 50%,var(--soft) 65%) 0/250% 100%;transition:opacity .4s calc(var(--i)*70ms)}
+.loading .sk>*{opacity:0;transform:translateY(6px);transition:none}
+.loading .sk::after{opacity:1;transition:none;animation:shim 1.1s linear infinite}
+@keyframes shim{from{background-position:125% 0}to{background-position:-25% 0}}
+.pc{width:min(100%,290px);display:grid;grid-template-columns:60px 1fr;gap:6px 14px;padding:18px;border-radius:22px;background:var(--surf)}
+.pc .av{grid-row:span 2}.pc .av>*{width:60px;height:60px;border-radius:50%;background:var(--ctl);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:20px}.pc .av::after{inset:0;border-radius:50%}
+.pc .w{grid-column:1/-1}.pc b{font-size:18px}
+.again{margin-top:16px;height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ctl);color:var(--on);font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div style="display:grid;justify-items:center;width:100%">
+<div class="pc">
+<span class="sk av" style="--i:0"><span>MR</span></span>
+<span class="sk" style="--i:1"><b>Meera Rao</b></span>
+<span class="sk" style="--i:2"><span>Product designer</span></span>
+<span class="sk w" style="--i:3"><span>Working on the new checkout flow this week.</span></span>
+</div>
+<button class="again">Load again</button>
+</div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const c=document.querySelector('.pc');let timer;
+const load=()=>{
+  clearTimeout(timer);c.classList.add('loading');c.setAttribute('aria-busy','true');
+  timer=setTimeout(()=>{c.classList.remove('loading');c.removeAttribute('aria-busy')},1700); // replace with your fetch
+};
+document.querySelector('.again').addEventListener('click',load);
+}
+</script>
+</body>
+</html>

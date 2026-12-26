@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+Title: Velocity tilt
+Group: Feedback
+Summary: Drag the card and fling it. It leans with speed, not position, and swings upright when it settles.
+Use for: Draggable cards, such as boards and sortable lists.
+Avoid for: Static cards, or precise positioning tools.
+Look for: draggable, onDragStart, useDrag, dnd-kit, react-beautiful-dnd, SortableJS, pointer-move handlers, kanban boards
+Timing: Up to 22° of tilt, spring stiffness 170, damping 15.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velocity tilt</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#3a0716;color:#ffe6ed}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#ffc4d6; /* control background */
+  --hot:#ff6a4f; /* accent */
+  --onhot:#3a0716; /* text on the accent */
+}
+
+/* Animation */
+.tilt{width:210px;height:132px;border-radius:20px;padding:18px;background:var(--hot);color:var(--onhot);display:flex;flex-direction:column;justify-content:space-between;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;will-change:transform;position:relative;z-index:1}
+.tilt:active{cursor:grabbing}.tilt b{font-size:20px}
+.chip{width:36px;height:26px;border-radius:7px;background:var(--ctl)}
+.read{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div class="tilt" tabindex="0" role="group" aria-label="Draggable card. Arrow keys nudge it."><span class="chip"></span><span><b>Travel card</b><br>Drag me fast</span></div><div class="read" aria-hidden="true">Tilt 0°</div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const c=document.querySelector('.tilt'),read=document.querySelector('.read'),still=matchMedia('(prefers-reduced-motion:reduce)');
+let x=0,y=0,vx=0,vy=0,a=0,va=0,tx=0,ty=0,drag=null,raf=0,last=0;
+const frame=now=>{
+  const dt=Math.min(.032,(now-last)/1000||.016);last=now;
+  if(still.matches){x=tx;y=ty;vx=vy=a=va=0}
+  else{
+    const k=drag?600:170,d=drag?42:15; // stiff while held, loose on release
+    vx+=((tx-x)*k-vx*d)*dt;vy+=((ty-y)*k-vy*d)*dt;x+=vx*dt;y+=vy*dt;
+    const goal=Math.max(-22,Math.min(22,vx*.03)); // speed decides the lean
+    va+=((goal-a)*170-va*15)*dt;a+=va*dt;
+  }
+  c.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`;
+  read.textContent=`Tilt ${Math.abs(Math.round(a))}°`;
+  const busy=drag||Math.abs(x-tx)+Math.abs(y-ty)+Math.abs(vx)+Math.abs(vy)+Math.abs(a)+Math.abs(va)>.3;
+  raf=busy?requestAnimationFrame(frame):0;
+};
+const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}};
+c.addEventListener('pointerdown',e=>{drag={x:e.clientX-x,y:e.clientY-y};tx=x;ty=y;c.setPointerCapture(e.pointerId);wake()});
+c.addEventListener('pointermove',e=>{if(drag){tx=e.clientX-drag.x;ty=e.clientY-drag.y}});
+const drop=()=>{drag=null;tx=ty=0;wake()};
+c.addEventListener('pointerup',drop);c.addEventListener('pointercancel',drop);
+c.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();vx+=k[0]*900;vy+=k[1]*600;wake()}});
+}
+</script>
+</body>
+</html>

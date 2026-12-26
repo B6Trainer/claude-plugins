@@ -13,11 +13,18 @@ def field(text, name):
     return match.group(1).strip() if match else None
 
 
-for agent in sorted((PLUGIN / "agents").glob("*.md")):
+reviewers = set((PLUGIN / "agents").glob("*.md")) | set(pathlib.Path("plugins").glob("*/agents/*-reviewer.md"))
+for agent in sorted(reviewers):
     tools = field(agent.read_text(encoding="utf-8").split("---")[1], "tools")
     names = {t.strip() for t in (tools or "").split(",") if t.strip()}
     if not names or not names <= READ_ONLY:
         errors.append(f"{agent}: tools must be only Read, Grep, Glob (found: {tools})")
+
+for path in sorted(pathlib.Path("plugins/ui-animation/animations").glob("*.html")):
+    text = path.read_text(encoding="utf-8")
+    for name in ("Title", "Group", "Summary", "Use for", "Avoid for", "Look for", "Timing"):
+        if not field(text, name):
+            errors.append(f"{path}: {name} line is missing")
 
 prefixes = {}
 checks = sorted((PLUGIN / "skills").glob("check-*"))
@@ -47,4 +54,4 @@ if not checks:
     errors.append("no check-* skills found")
 if errors:
     sys.exit("\n".join(errors))
-print(f"OK: {len(checks)} checks, agents are read-only")
+print(f"OK: {len(checks)} checks, reviewer agents are read-only")

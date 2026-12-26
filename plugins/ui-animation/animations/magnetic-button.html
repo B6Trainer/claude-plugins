@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+Title: Magnetic button
+Group: Actions
+Summary: Inside a set radius the button leans towards the pointer. The label leads slightly for depth.
+Use for: The one main call to action on a marketing page.
+Avoid for: Dense screens, forms, or more than one button per view.
+Look for: hero or landing sections, the single primary call to action such as Get started, Sign up or Book now
+Timing: Pull 35% of distance, release 700 ms spring.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetic button</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#e0240d;color:#fff}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#fff; /* control background */
+  --on:#3a0716; /* text on the control */
+  --soft:#ffffff4d; /* track or muted fill */
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.field{position:absolute;inset:0;display:grid;place-items:center;touch-action:pan-y}
+.field::before{content:"";grid-area:1/1;width:260px;height:260px;border-radius:50%;border:2px dashed var(--soft)}
+.mag{grid-area:1/1;height:64px;padding:0 34px;border:0;border-radius:32px;background:var(--ctl);color:var(--on);font-weight:700;font-size:18px;cursor:pointer;transition:transform .7s var(--spring)}
+.mag span{display:block;transition:transform .7s var(--spring)}
+.pull .mag,.pull .mag span{transition-duration:.12s;transition-timing-function:linear}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div class="field"><button class="mag"><span>Get started</span></button></div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const f=document.querySelector('.field'),b=f.querySelector('.mag'),l=b.firstElementChild,still=matchMedia('(prefers-reduced-motion:reduce)');
+const move=(x,y)=>{b.style.transform=`translate(${x*.35}px,${y*.35}px)`;l.style.transform=`translate(${x*.12}px,${y*.12}px)`};
+const free=()=>{f.classList.remove('pull');move(0,0)};
+f.addEventListener('pointermove',e=>{
+  const r=f.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  if(still.matches||Math.hypot(x,y)>130)return free();
+  f.classList.add('pull');move(x,y);
+});
+f.addEventListener('pointerleave',free);f.addEventListener('pointercancel',free);
+}
+</script>
+</body>
+</html>

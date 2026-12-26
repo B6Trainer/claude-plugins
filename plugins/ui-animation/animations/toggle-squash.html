@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+Title: Toggle squash
+Group: Feedback
+Summary: The thumb stretches under your finger, flattens as it travels, then rebounds tall as it lands.
+Use for: Two-state settings that apply at once.
+Avoid for: Choices that need a Save button; use a checkbox.
+Look for: role="switch", Switch or Toggle components, checkboxes styled as switches or used for on/off settings
+Timing: Travel 550 ms spring, squash 500 ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toggle squash</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#ffc4d6;color:#3a0716}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --hot:#e5260f; /* accent */
+  --soft:#3a071626; /* track or muted fill */
+  --out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.set{width:min(100%,290px);display:grid;gap:22px}
+.row{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:18px}
+.tg{position:relative;width:88px;height:48px;border-radius:24px;border:0;padding:0;background:var(--soft);cursor:pointer;transition:background .25s}
+.tg i{position:absolute;left:5px;top:5px;width:38px;height:38px;border-radius:19px;background:#fff;transition:transform .55s var(--spring),width .2s var(--out)}
+.tg:active i{width:50px}
+.tg[aria-checked=true]{background:var(--hot)}
+.tg[aria-checked=true] i{transform:translateX(40px)}
+.tg[aria-checked=true]:active i{transform:translateX(28px)}
+.tg.a i{animation:sqA .5s}.tg.b i{animation:sqB .5s}
+@keyframes sqA{25%{scale:1.4 .74}55%{scale:.86 1.12}78%{scale:1.05 .97}}
+@keyframes sqB{25%{scale:1.4 .74}55%{scale:.86 1.12}78%{scale:1.05 .97}}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div class="set">
+<div class="row"><span id="t1">Price alerts</span><button class="tg" role="switch" aria-checked="true" aria-labelledby="t1"><i></i></button></div>
+<div class="row"><span id="t2">Weekly digest</span><button class="tg" role="switch" aria-checked="false" aria-labelledby="t2"><i></i></button></div>
+</div>
+<!-- /Markup -->
+</div>
+<script>
+document.querySelectorAll('.tg').forEach(t=>t.addEventListener('click',()=>{
+  const on=t.getAttribute('aria-checked')!=='true';
+  t.setAttribute('aria-checked',on);
+  t.classList.toggle('a',on);t.classList.toggle('b',!on); // two names restart the squash
+}));
+</script>
+</body>
+</html>

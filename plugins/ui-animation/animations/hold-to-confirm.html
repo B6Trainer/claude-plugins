@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+Title: Hold to confirm
+Group: Actions
+Summary: Keep pressing until the fill crosses the button. Let go early and it drains straight back.
+Use for: Destructive or costly actions that are hard to undo.
+Avoid for: Frequent actions, or anything easily undone; offer Undo instead.
+Look for: delete, remove, cancel, revoke, reset actions, window.confirm, confirmation dialogs, danger or destructive button variants
+Timing: Fill 1.5 s linear, release 250 ms ease-out.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold to confirm</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#3a0716;color:#ffe6ed}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#ffc4d6; /* control background */
+  --on:#3a0716; /* text on the control */
+  --hot:#ff6a4f; /* accent */
+  --onhot:#3a0716; /* text on the accent */
+  --out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.hold{position:relative;width:230px;height:60px;border:0;border-radius:30px;background:var(--ctl);color:var(--on);font-weight:700;font-size:18px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .25s var(--out)}
+.hold span{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit}
+.hold .fill{background:var(--hot);color:var(--onhot);clip-path:inset(0 100% 0 0 round 30px);transition:clip-path .25s var(--out)}
+.hold.on{transform:scale(.96)}
+.hold.on .fill{clip-path:inset(0 0 0 0 round 30px);transition:clip-path 1.5s linear}
+.hold.done{animation:pop .5s var(--spring)}
+.hold.done .fill{clip-path:inset(0 0 0 0 round 30px)}
+@keyframes pop{from{transform:scale(.9)}}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<button class="hold" aria-label="Hold to delete"><span class="base">Hold to delete</span><span class="fill" aria-hidden="true">Hold to delete</span></button>
+<!-- /Markup -->
+</div>
+<script>
+{
+const b=document.querySelector('.hold'),say=t=>b.querySelectorAll('span').forEach(s=>s.textContent=t);
+let timer;
+const start=()=>{
+  if(b.matches('.on,.done'))return;
+  b.classList.add('on');say('Keep holding');
+  timer=setTimeout(()=>{ // confirmed: run the real action here
+    b.classList.replace('on','done');say('Deleted');b.setAttribute('aria-label','Deleted');
+    setTimeout(()=>{b.classList.remove('done');say('Hold to delete');b.setAttribute('aria-label','Hold to delete')},1800);
+  },1500);
+};
+const stop=()=>{if(!b.matches('.on'))return;clearTimeout(timer);b.classList.remove('on');say('Hold to delete')};
+b.addEventListener('pointerdown',e=>{if(e.button===0)start()});
+for(const n of['pointerup','pointerleave','pointercancel','blur'])b.addEventListener(n,stop);
+b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)start()}});
+b.addEventListener('keyup',stop);
+b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+</script>
+</body>
+</html>

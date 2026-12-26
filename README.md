@@ -7,6 +7,7 @@ Reusable Claude Code plugins for all our projects. This repository is a plugin m
 | Plugin | What it does |
 |---|---|
 | [app-security-check](plugins/app-security-check) | Read-only security review with selectable checks |
+| [ui-animation](plugins/ui-animation) | Reviews a project for places to use ten UI micro-interactions, then implements the approved spec |
 
 ## Install (once per person)
 
@@ -16,6 +17,7 @@ In Claude Code:
 
     /plugin marketplace add B6Trainer/claude-plugins
     /plugin install app-security-check@b6-plugins
+    /plugin install ui-animation@b6-plugins
 
 Choose **user scope** to have it in every project. Then turn on auto-update: `/plugin` > **Marketplaces** > `b6-plugins`.
 
@@ -23,6 +25,7 @@ Choose **user scope** to have it in every project. Then turn on auto-update: `/p
 
     claude plugin marketplace update b6-plugins
     claude plugin update app-security-check@b6-plugins
+    claude plugin update ui-animation@b6-plugins
 
 ## Offer it in a project
 
@@ -60,7 +63,7 @@ Lowercase letters and hyphens only, with no project names.
 ## Rules
 
 - Never commit secrets, client names, personal project paths or security reports here.
-- Reviewer agents stay read-only. The validation workflow fails if one gains another tool.
+- Reviewer agents stay read-only. Name them `<subject>-reviewer`. The validation workflow fails if one gains another tool.
 - Don't rename a published plugin. It breaks existing installs.
 
 ## License

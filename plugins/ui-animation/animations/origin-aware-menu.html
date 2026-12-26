@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+Title: Origin-aware menu
+Group: Navigation
+Summary: The menu picks the side with room and always grows out of the button that opened it.
+Use for: Context menus and overflow buttons, especially near screen edges.
+Avoid for: Choosing a form value; use a select.
+Look for: DropdownMenu, Popover, ContextMenu, aria-haspopup, kebab or more buttons, account menus
+Timing: Open 420 ms spring, close 160 ms ease-in. transform-origin is set from the trigger.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Origin-aware menu</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#e0240d;color:#fff}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#fff; /* control background */
+  --on:#3a0716; /* text on the control */
+  --out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.corners{position:absolute;inset:18px;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-content:space-between}
+.dots{width:52px;height:52px;border:0;border-radius:50%;padding:0;background:var(--ctl);color:var(--on);display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--out)}
+.dots:active{transform:scale(.92)}.dots svg{width:24px;fill:currentColor}
+.menu{position:absolute;left:0;top:0;width:190px;padding:7px;border-radius:18px;background:#fff;color:#3a0716;box-shadow:0 14px 34px #3a071659;opacity:0;visibility:hidden;transform:scale(.3);transition:transform .16s ease-in,opacity .14s,visibility 0s .16s}
+.menu.open{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--spring),opacity .12s}
+.menu button{display:block;width:100%;height:44px;padding:0 14px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;font-weight:600;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:#ffc4d6;outline:0}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div class="corners">
+<button class="dots" aria-haspopup="menu" aria-expanded="false" aria-label="Options, top left"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+<button class="dots" aria-haspopup="menu" aria-expanded="false" aria-label="Options, top right"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+<button class="dots" aria-haspopup="menu" aria-expanded="false" aria-label="Options, bottom left"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+<button class="dots" aria-haspopup="menu" aria-expanded="false" aria-label="Options, bottom right"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>
+</div>
+<div class="menu" role="menu"><button role="menuitem">Edit</button><button role="menuitem">Duplicate</button><button role="menuitem">Archive</button></div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const m=document.querySelector('.menu'),stage=m.parentElement,trig=[...document.querySelectorAll('.dots')],items=[...m.children];let cur;
+const close=back=>{if(!cur)return;m.classList.remove('open');cur.setAttribute('aria-expanded','false');if(back)cur.focus();cur=null};
+const open=t=>{
+  close();cur=t;
+  const s=stage.getBoundingClientRect(),r=t.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,g=8;
+  const l=r.left-s.left,tp=r.top-s.top;
+  const x=l+w<s.width-g?l:l+r.width-w, y=tp+r.height+g+h<s.height?tp+r.height+g:tp-g-h;
+  m.style.transition='none';
+  m.style.left=x+'px';m.style.top=y+'px';
+  m.style.transformOrigin=`${l+r.width/2-x}px ${tp+r.height/2-y}px`; // the trigger's centre
+  m.offsetWidth;m.style.transition='';
+  m.classList.add('open');t.setAttribute('aria-expanded','true');items[0].focus({preventScroll:true});
+};
+trig.forEach(t=>t.addEventListener('click',()=>cur===t?close():open(t)));
+items.forEach((b,i)=>b.addEventListener('click',()=>close(true)));
+m.addEventListener('keydown',e=>{
+  const d={ArrowDown:1,ArrowUp:-1}[e.key];
+  if(d){e.preventDefault();items[(items.indexOf(document.activeElement)+d+items.length)%items.length].focus()}
+  if(e.key==='Escape')close(true);if(e.key==='Tab')close();
+});
+document.addEventListener('pointerdown',e=>{if(cur&&!m.contains(e.target)&&!cur.contains(e.target))close()});
+}
+</script>
+</body>
+</html>

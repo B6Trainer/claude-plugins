@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!--
+Title: Tab pill glide
+Group: Navigation
+Summary: One pill slides between tabs and resizes to fit each label, so the eye follows the change.
+Use for: Two to five sibling views or filters.
+Avoid for: Long or scrolling tab lists, and page navigation.
+Look for: role="tablist", Tabs, segmented controls, ToggleButtonGroup, period or category filters with an active state
+Timing: 450 ms ease-out on position and width.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tab pill glide</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#fff0f4;color:#3a0716}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --text:#3a0716; /* text on the surface */
+  --ctl:#3a0716; /* control background */
+  --on:#fff; /* text on the control */
+  --soft:#3a071626; /* track or muted fill */
+  --out:cubic-bezier(.22,1,.36,1);
+}
+
+/* Animation */
+.tabs{position:relative;display:flex;padding:5px;border-radius:29px;background:var(--soft)}
+.tabs button{position:relative;height:48px;padding:0 clamp(12px,4vw,18px);border:0;border-radius:24px;background:none;color:var(--text);font-weight:600;cursor:pointer;transition:color .25s}
+.tabs button[aria-selected=true]{color:var(--on)}
+.pill{position:absolute;top:5px;left:0;height:48px;border-radius:24px;background:var(--ctl);transition:transform .45s var(--out),width .45s var(--out)}
+.panel{text-align:center;margin-top:22px}.panel b{display:block;font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div>
+<div class="tabs" role="tablist" aria-label="Period"><span class="pill"></span>
+<button role="tab" id="tb0" aria-controls="tp" aria-selected="true" data-n="48">Day</button><button role="tab" id="tb1" aria-controls="tp" aria-selected="false" tabindex="-1" data-n="312">Week</button><button role="tab" id="tb2" aria-controls="tp" aria-selected="false" tabindex="-1" data-n="1,290">Month</button><button role="tab" id="tb3" aria-controls="tp" aria-selected="false" tabindex="-1" data-n="15,604">Year</button></div>
+<div class="panel" id="tp" role="tabpanel" aria-labelledby="tb0"><b>48</b>orders</div>
+</div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const bar=document.querySelector('.tabs'),pill=bar.querySelector('.pill'),tabs=[...bar.querySelectorAll('button')],panel=document.querySelector('.panel');
+const place=()=>{const t=tabs.find(t=>t.ariaSelected==='true'||t.getAttribute('aria-selected')==='true');pill.style.width=t.offsetWidth+'px';pill.style.transform=`translateX(${t.offsetLeft}px)`};
+const pick=t=>{
+  tabs.forEach(o=>{o.setAttribute('aria-selected',o===t);o.tabIndex=o===t?0:-1});
+  panel.setAttribute('aria-labelledby',t.id);panel.querySelector('b').textContent=t.dataset.n;place();
+};
+tabs.forEach((t,i)=>{
+  t.addEventListener('click',()=>pick(t));
+  t.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();pick(n)}});
+});
+const tabSize=new ResizeObserver(place);tabs.forEach(t=>tabSize.observe(t));
+}
+</script>
+</body>
+</html>

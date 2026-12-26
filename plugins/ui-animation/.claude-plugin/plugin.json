@@ -1,0 +1,25 @@
+{
+  "name": "ui-animation",
+  "version": "0.2.0",
+  "description": "Ten ready-made UI micro-interactions for any web project. A review agent finds where chosen styles fit, counts the places and files, and shows a sample in the project's own theme. An implementation agent then applies the approved spec.",
+  "author": {
+    "name": "Balamohan Krishnan"
+  },
+  "keywords": [
+    "ui",
+    "animation",
+    "micro-interactions",
+    "frontend",
+    "motion"
+  ],
+  "userConfig": {
+    "projects": {
+      "type": "string",
+      "title": "Your projects (optional)",
+      "description": "Projects to offer in the menu, as Name=path separated by semicolons. Example: Shop=C:\\work\\shop; CRM=C:\\work\\crm",
+      "default": ""
+    }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/B6Trainer/claude-plugins"
+}

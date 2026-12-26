@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+Title: Button to progress
+Group: Actions
+Summary: The button flattens into its own progress bar, then gathers into a tick when the work is done.
+Use for: A single action with measurable progress, such as an upload or export.
+Avoid for: Work with no real progress value; show a spinner.
+Look for: upload, download, export, import, generate actions, onUploadProgress, progress bars, buttons with a busy state
+Timing: Collapse 450 ms ease-out, tick 600 ms spring. Feed --p with real progress.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Button to progress</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#ffc4d6;color:#3a0716}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --ctl:#3a0716; /* control background */
+  --on:#fff; /* text on the control */
+  --hot:#e5260f; /* accent */
+  --onhot:#fff; /* text on the accent */
+  --soft:#3a071626; /* track or muted fill */
+  --out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.dl{display:grid;place-items:center;grid-template-rows:64px 28px;gap:10px}
+.go{position:relative;width:220px;height:60px;padding:0;border:0;border-radius:30px;background:var(--ctl);color:var(--on);font-weight:700;font-size:18px;overflow:hidden;cursor:pointer;transition:width .45s var(--out),height .45s var(--out),background .3s}
+.go span{white-space:nowrap;transition:opacity .15s}
+.go i{position:absolute;inset:0;background:var(--hot);transform:scaleX(var(--p,0));transform-origin:0 50%;opacity:0;transition:transform .2s linear}
+.go svg{position:absolute;inset:0;margin:auto;width:30px;fill:none;stroke:var(--onhot);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.go.busy{height:14px;background:var(--soft);cursor:default}
+.go.busy span,.go.done span{opacity:0}.go.busy i{opacity:1}
+.go.done{width:60px;background:var(--hot);transition:width .6s var(--spring),height .6s var(--spring)}
+.go.done svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .2s var(--out)}
+.pct{font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<div class="dl"><button class="go"><span>Download report</span><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="pct" role="status"></div></div>
+<!-- /Markup -->
+</div>
+<script>
+{
+const b=document.querySelector('.go'),out=document.querySelector('.pct');
+b.addEventListener('click',()=>{
+  if(b.matches('.busy,.done'))return;
+  let p=0;b.style.setProperty('--p',0);b.classList.add('busy');out.textContent='0%';
+  const tick=setInterval(()=>{ // replace with real progress
+    p=Math.min(1,p+.03+Math.random()*.09);
+    b.style.setProperty('--p',p);out.textContent=Math.round(p*100)+'%';
+    if(p<1)return;
+    clearInterval(tick);
+    setTimeout(()=>{b.classList.replace('busy','done');out.textContent='Saved'},260);
+    setTimeout(()=>{b.classList.remove('done');out.textContent=''},2600);
+  },150);
+});
+}
+</script>
+</body>
+</html>

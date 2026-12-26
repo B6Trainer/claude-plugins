@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+Title: Search expand
+Group: Navigation
+Summary: The icon opens into a field, already focused, with results below.
+Use for: Secondary search in a toolbar or header.
+Avoid for: Pages where search is the main task; show the field open.
+Look for: type="search", SearchBar, search icons in headers, navbars and toolbars
+Timing: Width 500 ms ease-out, text follows at 120 ms. Escape or an empty blur closes it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search expand</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#fff0f4;color:#3a0716}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --text:#3a0716; /* text on the surface */
+  --ctl:#3a0716; /* control background */
+  --on:#fff; /* text on the control */
+  --soft:#3a071626; /* track or muted fill */
+  --out:cubic-bezier(.22,1,.36,1);
+}
+
+/* Animation */
+.find{position:absolute;top:44px;left:50%;translate:-50% 0;width:min(340px,calc(100% - 40px))}
+.box{position:relative;width:60px;height:60px;margin:auto;border-radius:30px;background:var(--ctl);color:var(--on);overflow:hidden;transition:width .5s var(--out)}
+.find.open .box{width:100%}
+.box button{position:absolute;left:0;top:0;width:60px;height:60px;border:0;border-radius:50%;background:none;color:inherit;padding:0;display:grid;place-items:center;cursor:pointer;outline-offset:-6px;--focus:var(--on)}
+.box svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:transform .5s var(--out)}
+.find.open svg{transform:rotate(90deg)}
+.box input{position:absolute;left:58px;top:0;width:calc(100% - 78px);height:60px;border:0;outline:0;background:none;color:inherit;font-size:17px;opacity:0;visibility:hidden;transform:translateX(14px);transition:opacity .15s,transform .15s,visibility 0s .15s}
+.box input::placeholder{color:inherit;opacity:.7}.box input::-webkit-search-cancel-button{display:none}
+.find.open input{opacity:1;visibility:visible;transform:none;transition:opacity .3s .15s,transform .45s .12s var(--out)}
+.hits{display:grid;margin-top:12px}
+.hits a,.hits p{margin:0;padding:9px 20px;min-height:44px;color:var(--text);font-weight:600;border-radius:22px;text-decoration:none}.hits a:hover{background:var(--soft)}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<form class="find" role="search"><div class="box"><button type="button" aria-label="Open search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></svg></button><input id="q" type="search" placeholder="Find an animation" aria-label="Find an animation" autocomplete="off"></div><div class="hits" aria-live="polite"></div></form>
+<!-- /Markup -->
+</div>
+<script>
+{
+const f=document.querySelector('.find'),b=f.querySelector('button'),q=f.querySelector('input'),hits=f.querySelector('.hits');
+const data=['Orders','Order history','Customers','Reports'].map(t=>({t,id:t.toLowerCase().replace(' ','-')})); // your search data
+const set=o=>{f.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close search':'Open search');if(o)q.focus({preventScroll:true});else{q.value='';hits.replaceChildren()}};
+b.addEventListener('pointerdown',e=>e.preventDefault()); // keep focus so blur does not race the click
+b.addEventListener('click',()=>set(!f.classList.contains('open')));
+q.addEventListener('input',()=>{
+  const v=q.value.trim().toLowerCase(),r=v?data.filter(d=>d.t.toLowerCase().includes(v)).slice(0,3):[];
+  hits.replaceChildren(...r.map(d=>Object.assign(document.createElement('a'),{href:'#'+d.id,textContent:d.t})));
+  if(v&&!r.length)hits.append(Object.assign(document.createElement('p'),{textContent:'No match'}));
+});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);b.focus()}});
+q.addEventListener('blur',()=>{if(!q.value)set(false)});
+f.addEventListener('submit',e=>{e.preventDefault();hits.querySelector('a')?.click()});
+}
+</script>
+</body>
+</html>

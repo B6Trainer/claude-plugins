@@ -11,6 +11,12 @@
       "source": "./plugins/app-security-check",
       "description": "Read-only security review with selectable checks and severity-rated findings",
       "category": "tech security"
+    },
+    {
+      "name": "ui-animation",
+      "source": "./plugins/ui-animation",
+      "description": "Finds where ten UI micro-interactions fit in a project, shows a themed sample, then implements the approved spec",
+      "category": "design"
     }
   ]
 }

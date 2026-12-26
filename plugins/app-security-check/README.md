@@ -16,6 +16,7 @@ Or say "run a security check". To skip the questions:
 |---|---|---|
 | Login, Register and Reset Password | `check-auth-pages` | `AUTH` |
 | Image Upload | `check-image-upload` | `IMG` |
+| Website Legal Must-Haves | `check-legal-compliance` | `LEGAL` |
 
 ## Your project list
 

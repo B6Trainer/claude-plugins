@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+Title: Liquid heart
+Group: Feedback
+Summary: Tap to pour. Two waves slosh up inside the heart, it gulps when full and throws off a few drops.
+Use for: Likes, saves and favourites.
+Avoid for: Serious or financial actions.
+Look for: like, favourite, favorite, save, bookmark, wishlist, heart icons used as buttons
+Timing: Fill 1.15 s, gulp and drops at 1 s, drain 450 ms.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid heart</title>
+<style>
+/* Demo frame: do not copy */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif}button,input{font:inherit}
+.stage{position:relative;height:300px;padding:20px;display:grid;place-items:center;overflow:hidden;background:#ffc4d6;color:#3a0716}
+:focus-visible{outline:3px solid var(--focus,currentColor);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Tokens: map to the project's own */
+:root{
+  --text:#3a0716; /* text on the surface */
+  --hot:#e5260f; /* accent */
+  --surf:#fff; /* card surface */
+  --out:cubic-bezier(.22,1,.36,1);
+  --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+}
+
+/* Animation */
+.love{display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--text);cursor:pointer;padding:10px 26px;font-weight:700;font-size:22px;border-radius:24px;font-variant-numeric:tabular-nums}
+.love svg{width:150px;height:150px;overflow:visible;transition:transform .5s var(--spring)}
+.love:active svg{transform:scale(.88)}
+.shell{fill:var(--surf);stroke:var(--hot);stroke-width:1.1;stroke-linejoin:round}
+.liq{transform:translateY(21px);transition:transform .45s ease-in}
+.love[aria-pressed=true] .liq{transform:none;transition:transform 1.15s cubic-bezier(.3,.2,.3,1)}
+.w1,.w2{fill:var(--hot)}.w1{opacity:.45}
+.slosh .w1{animation:wave .9s linear 2}.slosh .w2{animation:wave .6s linear 3 reverse}
+@keyframes wave{to{transform:translateX(12px)}}
+.slosh svg{animation:gulp .7s 1s}
+@keyframes gulp{30%{scale:1.14 .9}60%{scale:.94 1.08}}
+.drop{fill:var(--hot);opacity:0}
+.slosh .drop{animation:drip .7s 1.05s var(--out)}
+@keyframes drip{0%{opacity:1;transform:none}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+</style>
+</head>
+<body>
+<div class="stage">
+<!-- Markup -->
+<button class="love" aria-pressed="false" aria-label="Like"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="hc"><path d="M12 21S3.5 15.7 3.5 9.4A4.9 4.9 0 0 1 12 6.1 4.9 4.9 0 0 1 20.5 9.4C20.5 15.7 12 21 12 21z"/></clipPath></defs>
+<g class="drops"></g>
+<path class="shell" d="M12 21S3.5 15.7 3.5 9.4A4.9 4.9 0 0 1 12 6.1 4.9 4.9 0 0 1 20.5 9.4C20.5 15.7 12 21 12 21z"/>
+<g clip-path="url(#hc)"><g class="liq"><path class="w1" d="M-24 1.6q3-2.6 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-24z"/><path class="w2" d="M-24 2.6q3 2.4 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-24z"/></g></g></svg><span class="n">128</span></button>
+<!-- /Markup -->
+</div>
+<script>
+{
+const b=document.querySelector('.love'),n=b.querySelector('.n'),base=+n.textContent;
+b.querySelector('.drops').innerHTML=[-160,-130,-105,-75,-50,-20].map((d,i)=>{const r=d*Math.PI/180,l=12+i%2*2.5;return `<circle class="drop" cx="12" cy="11" r="${.7+i%3*.3}" style="--x:${(Math.cos(r)*l).toFixed(1)}px;--y:${(Math.sin(r)*l).toFixed(1)}px"/>`}).join('');
+b.addEventListener('click',()=>{
+  const on=b.getAttribute('aria-pressed')!=='true';
+  b.setAttribute('aria-pressed',on);b.classList.toggle('slosh',on);
+  n.textContent=base+on;
+});
+}
+</script>
+</body>
+</html>
