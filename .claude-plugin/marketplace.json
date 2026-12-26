@@ -1,0 +1,12 @@
+{
+  "name": "b6-plugins",
+  "description": "Reusable Claude Code plugins for all our projects",
+  "owner": { "name": "Balamohan Krishnan" },
+  "plugins": [
+    {
+      "name": "app-security-check",
+      "source": "./plugins/app-security-check",
+      "description": "Read-only security review with selectable checks and severity-rated findings"
+    }
+  ]
+}

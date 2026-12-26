@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "b6-plugins": {
+      "source": { "source": "github", "repo": "B6Trainer/claude-plugins" }
+    }
+  },
+  "enabledPlugins": {
+    "app-security-check@b6-plugins": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "app-security-check",
+  "version": "0.2.0",
+  "description": "Read-only security review for any project. Asks which project and which checks to run, then reports Critical, High, Medium and Low findings with a suggested fix for each.",
+  "author": {
+    "name": "Balamohan Krishnan"
+  },
+  "keywords": [
+    "security",
+    "vulnerability",
+    "owasp",
+    "read-only",
+    "review"
+  ],
+  "userConfig": {
+    "projects": {
+      "type": "string",
+      "title": "Your projects (optional)",
+      "description": "Projects to offer in the menu, as Name=path separated by semicolons. Example: Shop=C:\\work\\shop; CRM=C:\\work\\crm",
+      "default": ""
+    }
+  },
+  "license": "MIT",
+  "repository": "https://github.com/B6Trainer/claude-plugins"
+}
